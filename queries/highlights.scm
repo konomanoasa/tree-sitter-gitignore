@@ -35,4 +35,4 @@
   "]"
 ] @punctuation.bracket
 
-(class_name) @type
+(class_name) @character.special

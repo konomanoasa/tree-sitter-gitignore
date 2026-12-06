@@ -1,21 +1,33 @@
 ==================
+Carriage return before a space is literal
+:cst
+==================
+a 
+---
+
+0:0 - 0:3   document
+0:0 - 0:3     pattern
+0:0 - 0:2       glob_literal `a\r`
+0:2 - 0:3       trailing_space ` `
+
+==================
+Interior bare CR is literal
+:cst
+==================
+ab
+---
+
+0:0 - 0:3   document
+0:0 - 0:3     pattern
+0:0 - 0:3       glob_literal `a\rb`
+
+==================
 Empty document
 ==================
 
 ---
 
 (document)
-
-==================
-Comment, blank line and negated pattern
-==================
-# files
-
-!foo/
-
----
-
-(document (comment (comment_marker) (comment_text) (line_ending)) (blank_line (line_ending)) (pattern negation: (negation) (glob_literal) (path_separator) (line_ending)))
 
 ==================
 EOF carriage return is separate from pattern text
@@ -55,18 +67,6 @@ a
 0:3 - 0:4       trailing_carriage_return `\r`
 
 ==================
-Carriage return before a space is literal
-:cst
-==================
-a 
----
-
-0:0 - 0:3   document
-0:0 - 0:3     pattern
-0:0 - 0:2       glob_literal `a\r`
-0:2 - 0:3       trailing_space ` `
-
-==================
 CR-only content is preserved
 :cst
 ==================
@@ -76,18 +76,6 @@ CR-only content is preserved
 0:0 - 0:1   document
 0:0 - 0:1     blank_line
 0:0 - 0:1       trailing_carriage_return `\r`
-
-==================
-Comment retains spaces and ignores glob escapes
-:cst
-==================
-# \*  
----
-
-0:0 - 0:6   document
-0:0 - 0:6     comment
-0:0 - 0:1       comment_marker `#`
-0:1 - 0:6       comment_text ` \\*  `
 
 ==================
 Trailing spaces are separate
@@ -126,6 +114,67 @@ Space-only line
 0:0 - 0:2       trailing_space `  `
 
 ==================
+CRLF trailing spaces
+:cst
+==================
+a  
+
+---
+
+0:0 - 1:0   document
+0:0 - 1:0     pattern
+0:0 - 0:1       glob_literal `a`
+0:1 - 0:3       trailing_space `  `
+0:3 - 1:0       line_ending
+0:3 - 0:5         `\r\n`
+
+==================
+Unicode literal and escape
+:cst
+==================
+日本\é
+---
+
+0:0 - 0:9   document
+0:0 - 0:9     pattern
+0:0 - 0:6       glob_literal `日本`
+0:6 - 0:9       escape `\\é`
+
+==================
+Comment, blank line and negated pattern
+==================
+# files
+
+!foo/
+
+---
+
+(document
+  (comment
+    (comment_marker)
+    (comment_text)
+    (line_ending))
+  (blank_line
+    (line_ending))
+  (pattern
+    negation: (negation)
+    (glob_literal)
+    (path_separator)
+    (line_ending)))
+
+==================
+Comment retains spaces and ignores glob escapes
+:cst
+==================
+# \*  
+---
+
+0:0 - 0:6   document
+0:0 - 0:6     comment
+0:0 - 0:1       comment_marker `#`
+0:1 - 0:6       comment_text ` \\*  `
+
+==================
 LF blank line
 :cst
 ==================
@@ -150,44 +199,6 @@ CRLF blank line
 0:0 - 1:0     blank_line
 0:0 - 1:0       line_ending
 0:0 - 0:2         `\r\n`
-
-==================
-CRLF trailing spaces
-:cst
-==================
-a  
-
----
-
-0:0 - 1:0   document
-0:0 - 1:0     pattern
-0:0 - 0:1       glob_literal `a`
-0:1 - 0:3       trailing_space `  `
-0:3 - 1:0       line_ending
-0:3 - 0:5         `\r\n`
-
-==================
-Interior bare CR is literal
-:cst
-==================
-ab
----
-
-0:0 - 0:3   document
-0:0 - 0:3     pattern
-0:0 - 0:3       glob_literal `a\rb`
-
-==================
-Unicode literal and escape
-:cst
-==================
-日本\é
----
-
-0:0 - 0:9   document
-0:0 - 0:9     pattern
-0:0 - 0:6       glob_literal `日本`
-0:6 - 0:9       escape `\\é`
 
 ==================
 Leading BOM is excluded

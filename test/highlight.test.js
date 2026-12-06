@@ -142,7 +142,6 @@ const captureNames = [
   "character.special",
   "punctuation.delimiter",
   "punctuation.bracket",
-  "type",
 ];
 let highlight;
 
@@ -294,7 +293,7 @@ const finalCaptureCases = [
     captures: [
       [0, 2, "punctuation.bracket"],
       [2, 3, "punctuation.delimiter"],
-      [3, 8, "type"],
+      [3, 8, "character.special"],
       [8, 9, "punctuation.delimiter"],
       [9, 11, "punctuation.bracket"],
     ],

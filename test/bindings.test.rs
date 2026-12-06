@@ -2,11 +2,12 @@ use konomanoasa_tree_sitter_gitignore as grammar;
 use tree_sitter::{Parser, Query, QueryCursor, StreamingIterator};
 
 #[test]
-fn parses_valid_source() {
+fn parses_source_and_exposes_node_types_and_highlights() {
   let source = "*.log\n!keep.log\n";
   let language = grammar::LANGUAGE.into();
   let mut parser = Parser::new();
   parser.set_language(&language).unwrap();
+  assert_eq!(language.name(), Some("gitignore"));
   let tree = parser.parse(source, None).unwrap();
   let root = tree.root_node();
   assert_eq!(root.kind(), "document");

@@ -6,7 +6,24 @@ Recursive wildcard and ordinary glob atoms
 
 ---
 
-(document (pattern (recursive_wildcard) (path_separator) (glob_literal) (path_separator) (recursive_wildcard) (path_separator) (glob_literal) (path_separator) (recursive_wildcard) (line_ending)) (pattern (wildcard) (glob_literal) (single_character) (escape) (line_ending)))
+(document
+  (pattern
+    (recursive_wildcard)
+    (path_separator)
+    (glob_literal)
+    (path_separator)
+    (recursive_wildcard)
+    (path_separator)
+    (glob_literal)
+    (path_separator)
+    (recursive_wildcard)
+    (line_ending))
+  (pattern
+    (wildcard)
+    (glob_literal)
+    (single_character)
+    (escape)
+    (line_ending)))
 
 ==================
 Escaped slashes delimit recursive wildcards without changing escape leaves
@@ -19,11 +36,36 @@ x\/***/b
 ---
 
 (document
-  (pattern (glob_literal) (escape) (recursive_wildcard) (path_separator) (glob_literal) (line_ending))
-  (pattern (glob_literal) (path_separator) (recursive_wildcard) (escape) (glob_literal) (line_ending))
-  (pattern (recursive_wildcard) (escape) (glob_literal) (line_ending))
-  (pattern (glob_literal) (escape) (recursive_wildcard) (line_ending))
-  (pattern (glob_literal) (escape) (recursive_wildcard) (path_separator) (glob_literal)))
+  (pattern
+    (glob_literal)
+    (escape)
+    (recursive_wildcard)
+    (path_separator)
+    (glob_literal)
+    (line_ending))
+  (pattern
+    (glob_literal)
+    (path_separator)
+    (recursive_wildcard)
+    (escape)
+    (glob_literal)
+    (line_ending))
+  (pattern
+    (recursive_wildcard)
+    (escape)
+    (glob_literal)
+    (line_ending))
+  (pattern
+    (glob_literal)
+    (escape)
+    (recursive_wildcard)
+    (line_ending))
+  (pattern
+    (glob_literal)
+    (escape)
+    (recursive_wildcard)
+    (path_separator)
+    (glob_literal)))
 
 ==================
 Escaped slash before a recursive wildcard
@@ -69,19 +111,6 @@ x\/**\/b
 0:3 - 0:5       recursive_wildcard `**`
 0:5 - 0:7       escape `\\/`
 0:7 - 0:8       glob_literal `b`
-
-==================
-Leading recursive wildcard before an escaped slash
-:cst
-==================
-**\/b
----
-
-0:0 - 0:5   document
-0:0 - 0:5     pattern
-0:0 - 0:2       recursive_wildcard `**`
-0:2 - 0:4       escape `\\/`
-0:4 - 0:5       glob_literal `b`
 
 ==================
 Escaped nonseparator does not start a component
@@ -252,6 +281,19 @@ Long asterisk run before slash is recursive
 0:0 - 0:4     pattern
 0:0 - 0:3       recursive_wildcard `***`
 0:3 - 0:4       path_separator `/`
+
+==================
+Leading recursive wildcard before an escaped slash
+:cst
+==================
+**\/b
+---
+
+0:0 - 0:5   document
+0:0 - 0:5     pattern
+0:0 - 0:2       recursive_wildcard `**`
+0:2 - 0:4       escape `\\/`
+0:4 - 0:5       glob_literal `b`
 
 ==================
 Adjacent text makes double asterisk ordinary

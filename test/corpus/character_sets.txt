@@ -4,63 +4,18 @@ Negated set owns ranges and classes
 [!a-z[:digit:]]
 ---
 
-(document (pattern (character_set opening: (set_open) negation: (set_negation) (character_range lower: (range_character) (range_operator) upper: (range_character)) (character_class name: (class_name)) closing: (set_close))))
-
-==================
-Dot bracket notation uses ordinary set boundaries
-==================
-[[.a.]-[.z.]]
----
-
 (document
   (pattern
     (character_set
       opening: (set_open)
-      (set_text)
-      closing: (set_close))
-    (glob_literal)
-    (character_set
-      opening: (set_open)
-      (set_text)
-      closing: (set_close))
-    (glob_literal)))
-
-==================
-Empty class retains its four delimiters without a name
-:cst
-==================
-[[::]]
----
-
-0:0 - 0:6   document
-0:0 - 0:6     pattern
-0:0 - 0:6       character_set
-0:0 - 0:1         opening: set_open `[`
-0:1 - 0:5         character_class
-0:1 - 0:2           "["
-0:2 - 0:3           ":"
-0:3 - 0:4           ":"
-0:4 - 0:5           "]"
-0:5 - 0:6         closing: set_close `]`
-
-==================
-Leading close can be the lower endpoint before a class prefix
-:cst
-==================
-[]-[:digit:]]
----
-
-0:0  - 0:13   document
-0:0  - 0:13     pattern
-0:0  - 0:12       character_set
-0:0  - 0:1          opening: set_open `[`
-0:1  - 0:4          character_range
-0:1  - 0:2            lower: range_character `]`
-0:2  - 0:3            range_operator `-`
-0:3  - 0:4            upper: range_character `[`
-0:4  - 0:11         set_text `:digit:`
-0:11 - 0:12         closing: set_close `]`
-0:12 - 0:13       glob_literal `]`
+      negation: (set_negation)
+      (character_range
+        lower: (range_character)
+        (range_operator)
+        upper: (range_character))
+      (character_class
+        name: (class_name))
+      closing: (set_close))))
 
 ==================
 Class after a failed candidate whose escaped bracket ends a range
@@ -113,53 +68,6 @@ Range after a class consumes an escaped upper bracket
 0:22 - 0:23       glob_literal `]`
 
 ==================
-Malformed class remains in the outer set
-:cst
-==================
-[[:]]
----
-
-0:0 - 0:5   document
-0:0 - 0:5     pattern
-0:0 - 0:4       character_set
-0:0 - 0:1         opening: set_open `[`
-0:1 - 0:3         set_text `[:`
-0:3 - 0:4         closing: set_close `]`
-0:4 - 0:5       glob_literal `]`
-
-==================
-Missing class colon preserves the outer set boundary
-:cst
-==================
-[[:digit]]
----
-
-0:0  - 0:10   document
-0:0  - 0:10     pattern
-0:0  - 0:9        character_set
-0:0  - 0:1          opening: set_open `[`
-0:1  - 0:8          set_text `[:digit`
-0:8  - 0:9          closing: set_close `]`
-0:9  - 0:10       glob_literal `]`
-
-==================
-Bracket as a range endpoint is not a collating symbol
-:cst
-==================
-[[-z]
----
-
-0:0 - 0:5   document
-0:0 - 0:5     pattern
-0:0 - 0:5       character_set
-0:0 - 0:1         opening: set_open `[`
-0:1 - 0:4         character_range
-0:1 - 0:2           lower: range_character `[`
-0:2 - 0:3           range_operator `-`
-0:3 - 0:4           upper: range_character `z`
-0:4 - 0:5         closing: set_close `]`
-
-==================
 Dot bracket text closes the set before a following hyphen
 :cst
 ==================
@@ -210,64 +118,6 @@ Range endpoint is not reused
 0:3 - 0:4           upper: range_character `m`
 0:4 - 0:6         set_text `-o`
 0:6 - 0:7         closing: set_close `]`
-
-==================
-Simple set
-:cst
-==================
-[abc]
----
-
-0:0 - 0:5   document
-0:0 - 0:5     pattern
-0:0 - 0:5       character_set
-0:0 - 0:1         opening: set_open `[`
-0:1 - 0:4         set_text `abc`
-0:4 - 0:5         closing: set_close `]`
-
-==================
-Negated set
-:cst
-==================
-[!abc]
----
-
-0:0 - 0:6   document
-0:0 - 0:6     pattern
-0:0 - 0:6       character_set
-0:0 - 0:1         opening: set_open `[`
-0:1 - 0:2         negation: set_negation `!`
-0:2 - 0:5         set_text `abc`
-0:5 - 0:6         closing: set_close `]`
-
-==================
-Leading closing bracket is a member
-:cst
-==================
-[]!]
----
-
-0:0 - 0:4   document
-0:0 - 0:4     pattern
-0:0 - 0:4       character_set
-0:0 - 0:1         opening: set_open `[`
-0:1 - 0:3         set_text `]!`
-0:3 - 0:4         closing: set_close `]`
-
-==================
-Caret negates a character set
-:cst
-==================
-[^a]
----
-
-0:0 - 0:4   document
-0:0 - 0:4     pattern
-0:0 - 0:4       character_set
-0:0 - 0:1         opening: set_open `[`
-0:1 - 0:2         negation: set_negation `^`
-0:2 - 0:3         set_text `a`
-0:3 - 0:4         closing: set_close `]`
 
 ==================
 Character range
@@ -337,41 +187,6 @@ Escaped range endpoint
 0:5 - 0:6         closing: set_close `]`
 
 ==================
-Escaped set close
-:cst
-==================
-[a\]b]
----
-
-0:0 - 0:6   document
-0:0 - 0:6     pattern
-0:0 - 0:6       character_set
-0:0 - 0:1         opening: set_open `[`
-0:1 - 0:2         set_text `a`
-0:2 - 0:4         escape `\\]`
-0:4 - 0:5         set_text `b`
-0:5 - 0:6         closing: set_close `]`
-
-==================
-Character class
-:cst
-==================
-[[:digit:]]
----
-
-0:0  - 0:11   document
-0:0  - 0:11     pattern
-0:0  - 0:11       character_set
-0:0  - 0:1          opening: set_open `[`
-0:1  - 0:10         character_class
-0:1  - 0:2            "["
-0:2  - 0:3            ":"
-0:3  - 0:8            name: class_name `digit`
-0:8  - 0:9            ":"
-0:9  - 0:10           "]"
-0:10 - 0:11         closing: set_close `]`
-
-==================
 Range upper bracket takes precedence over a class prefix
 :cst
 ==================
@@ -415,6 +230,40 @@ Class after a completed range remains independent
 0:14 - 0:15         closing: set_close `]`
 
 ==================
+Leading close can be the lower endpoint before a class prefix
+:cst
+==================
+[]-[:digit:]]
+---
+
+0:0  - 0:13   document
+0:0  - 0:13     pattern
+0:0  - 0:12       character_set
+0:0  - 0:1          opening: set_open `[`
+0:1  - 0:4          character_range
+0:1  - 0:2            lower: range_character `]`
+0:2  - 0:3            range_operator `-`
+0:3  - 0:4            upper: range_character `[`
+0:4  - 0:11         set_text `:digit:`
+0:11 - 0:12         closing: set_close `]`
+0:12 - 0:13       glob_literal `]`
+
+==================
+Dot bracket text preserves Unicode byte ranges
+:cst
+==================
+[[.é.]]
+---
+
+0:0 - 0:8   document
+0:0 - 0:8     pattern
+0:0 - 0:7       character_set
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:6         set_text `[.é.`
+0:6 - 0:7         closing: set_close `]`
+0:7 - 0:8       glob_literal `]`
+
+==================
 Dot bracket notation is ordinary set text
 :cst
 ==================
@@ -445,6 +294,39 @@ Equal bracket notation is ordinary set text
 0:6 - 0:7       glob_literal `]`
 
 ==================
+Dot bracket notation uses ordinary set boundaries
+==================
+[[.a.]-[.z.]]
+---
+
+(document
+  (pattern
+    (character_set
+      opening: (set_open)
+      (set_text)
+      closing: (set_close))
+    (glob_literal)
+    (character_set
+      opening: (set_open)
+      (set_text)
+      closing: (set_close))
+    (glob_literal)))
+
+==================
+Leading closing bracket is a member
+:cst
+==================
+[]!]
+---
+
+0:0 - 0:4   document
+0:0 - 0:4     pattern
+0:0 - 0:4       character_set
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:3         set_text `]!`
+0:3 - 0:4         closing: set_close `]`
+
+==================
 Class closes at its first colon bracket pair
 :cst
 ==================
@@ -470,19 +352,92 @@ Class closes at its first colon bracket pair
 0:20 - 0:21         closing: set_close `]`
 
 ==================
-Dot bracket text preserves Unicode byte ranges
+Class closing bracket does not also close its set
 :cst
 ==================
-[[.é.]]
+a[:[:[:]
+
 ---
 
-0:0 - 0:8   document
-0:0 - 0:8     pattern
-0:0 - 0:7       character_set
+0:0 - 1:0   document
+0:0 - 1:0     pattern
+0:0 - 0:1       glob_literal `a`
+0:1 - 0:8       character_set
+0:1 - 0:2         opening: set_open `[`
+0:2 - 0:3         set_text `:`
+0:3 - 0:8         character_class
+0:3 - 0:4           "["
+0:4 - 0:5           ":"
+0:5 - 0:6           name: class_name `[`
+0:6 - 0:7           ":"
+0:7 - 0:8           "]"
+0:8 - 0:8         issue: syntax_issue
+0:8 - 0:8           invalid_syntax
+0:8 - 0:8             missing_set_close
+0:8 - 1:0       line_ending
+0:8 - 0:9         `\n`
+
+==================
+Malformed class remains in the outer set
+:cst
+==================
+[[:]]
+---
+
+0:0 - 0:5   document
+0:0 - 0:5     pattern
+0:0 - 0:4       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:6         set_text `[.é.`
-0:6 - 0:7         closing: set_close `]`
-0:7 - 0:8       glob_literal `]`
+0:1 - 0:3         set_text `[:`
+0:3 - 0:4         closing: set_close `]`
+0:4 - 0:5       glob_literal `]`
+
+==================
+Simple set
+:cst
+==================
+[abc]
+---
+
+0:0 - 0:5   document
+0:0 - 0:5     pattern
+0:0 - 0:5       character_set
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:4         set_text `abc`
+0:4 - 0:5         closing: set_close `]`
+
+==================
+Empty class retains its four delimiters without a name
+:cst
+==================
+[[::]]
+---
+
+0:0 - 0:6   document
+0:0 - 0:6     pattern
+0:0 - 0:6       character_set
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:5         character_class
+0:1 - 0:2           "["
+0:2 - 0:3           ":"
+0:3 - 0:4           ":"
+0:4 - 0:5           "]"
+0:5 - 0:6         closing: set_close `]`
+
+==================
+Missing class colon preserves the outer set boundary
+:cst
+==================
+[[:digit]]
+---
+
+0:0  - 0:10   document
+0:0  - 0:10     pattern
+0:0  - 0:9        character_set
+0:0  - 0:1          opening: set_open `[`
+0:1  - 0:8          set_text `[:digit`
+0:8  - 0:9          closing: set_close `]`
+0:9  - 0:10       glob_literal `]`
 
 ==================
 Unclosed set before trailing spaces and LF is invalid
@@ -523,32 +478,6 @@ Unclosed set before trailing spaces and CRLF is invalid
 0:4 - 0:6       trailing_space `  `
 0:6 - 1:0       line_ending
 0:6 - 0:8         `\r\n`
-
-==================
-Class closing bracket does not also close its set
-:cst
-==================
-a[:[:[:]
-
----
-
-0:0 - 1:0   document
-0:0 - 1:0     pattern
-0:0 - 0:1       glob_literal `a`
-0:1 - 0:8       character_set
-0:1 - 0:2         opening: set_open `[`
-0:2 - 0:3         set_text `:`
-0:3 - 0:8         character_class
-0:3 - 0:4           "["
-0:4 - 0:5           ":"
-0:5 - 0:6           name: class_name `[`
-0:6 - 0:7           ":"
-0:7 - 0:8           "]"
-0:8 - 0:8         issue: syntax_issue
-0:8 - 0:8           invalid_syntax
-0:8 - 0:8             missing_set_close
-0:8 - 1:0       line_ending
-0:8 - 0:9         `\n`
 
 ==================
 Unclosed set at line end
@@ -696,6 +625,69 @@ x[a*?
 0:5 - 0:5             missing_set_close
 
 ==================
+Bracket as a range endpoint is not a collating symbol
+:cst
+==================
+[[-z]
+---
+
+0:0 - 0:5   document
+0:0 - 0:5     pattern
+0:0 - 0:5       character_set
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:4         character_range
+0:1 - 0:2           lower: range_character `[`
+0:2 - 0:3           range_operator `-`
+0:3 - 0:4           upper: range_character `z`
+0:4 - 0:5         closing: set_close `]`
+
+==================
+Negated set
+:cst
+==================
+[!abc]
+---
+
+0:0 - 0:6   document
+0:0 - 0:6     pattern
+0:0 - 0:6       character_set
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:2         negation: set_negation `!`
+0:2 - 0:5         set_text `abc`
+0:5 - 0:6         closing: set_close `]`
+
+==================
+Caret negates a character set
+:cst
+==================
+[^a]
+---
+
+0:0 - 0:4   document
+0:0 - 0:4     pattern
+0:0 - 0:4       character_set
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:2         negation: set_negation `^`
+0:2 - 0:3         set_text `a`
+0:3 - 0:4         closing: set_close `]`
+
+==================
+Escaped set close
+:cst
+==================
+[a\]b]
+---
+
+0:0 - 0:6   document
+0:0 - 0:6     pattern
+0:0 - 0:6       character_set
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:2         set_text `a`
+0:2 - 0:4         escape `\\]`
+0:4 - 0:5         set_text `b`
+0:5 - 0:6         closing: set_close `]`
+
+==================
 Set and trailing escape are independently incomplete
 :cst
 ==================
@@ -713,3 +705,22 @@ Set and trailing escape are independently incomplete
 0:3 - 0:3         issue: syntax_issue
 0:3 - 0:3           incomplete_syntax
 0:3 - 0:3             missing_set_close
+
+==================
+Character class
+:cst
+==================
+[[:digit:]]
+---
+
+0:0  - 0:11   document
+0:0  - 0:11     pattern
+0:0  - 0:11       character_set
+0:0  - 0:1          opening: set_open `[`
+0:1  - 0:10         character_class
+0:1  - 0:2            "["
+0:2  - 0:3            ":"
+0:3  - 0:8            name: class_name `digit`
+0:8  - 0:9            ":"
+0:9  - 0:10           "]"
+0:10 - 0:11         closing: set_close `]`
