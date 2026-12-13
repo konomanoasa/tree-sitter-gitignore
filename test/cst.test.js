@@ -4,8 +4,24 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { root } from "../scripts/tree-sitter.js";
 import nodeTypes from "../src/node-types.json" with { type: "json" };
-import { issues, leaves, owners, parseCst } from "./support/cst.js";
+import { issues, parseCst } from "./support/cst.js";
 import { parse } from "./support/parser.js";
+
+function owners(nodes) {
+  return nodes
+    .filter(({ kind }) => kind === "syntax_issue")
+    .map(({ parent }) => nodes[parent].kind);
+}
+
+function leaves(source, nodes) {
+  const bytes = Buffer.from(source);
+  const parents = new Set(nodes.map(({ parent }) => parent));
+  return nodes.flatMap((node, index) =>
+    parents.has(index)
+      ? []
+      : [[node.kind, bytes.subarray(node.start, node.end).toString()]],
+  );
+}
 
 function parseCorpus(text) {
   const sections = text.split("==================\n");
@@ -125,22 +141,11 @@ test("gitignore: compound delimiters are anonymous and have no opening or closin
   }
 });
 
-const largeInputCounts = {
-  lines: 10_000,
-};
-const largeInputCases = [
-  [
-    "many independent lines",
-    "!**/node_modules/\n".repeat(largeInputCounts.lines),
-    0,
-  ],
-];
-for (const [name, source, expectedIssues] of largeInputCases) {
-  test(`gitignore: large input: ${name}`, () => {
-    const tree = parse(source);
-    assert.equal(issues(tree).length, expectedIssues);
-  });
-}
+test("gitignore: ten thousand independent negated patterns parse without issues", () => {
+  const lineCount = 10_000;
+  const source = "!**/node_modules/\n".repeat(lineCount);
+  assert.deepEqual(issues(parse(source)), []);
+});
 
 const encodingCases = [
   [
