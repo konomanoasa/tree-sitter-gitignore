@@ -231,11 +231,6 @@
     }
   },
   {
-    "type": "glob_literal",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "ignored_suffix",
     "named": true,
     "fields": {
@@ -424,6 +419,10 @@
   },
   {
     "type": "escape",
+    "named": true
+  },
+  {
+    "type": "glob_literal",
     "named": true
   },
   {

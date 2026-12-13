@@ -19,10 +19,8 @@ const issue = ($, name) =>
 const issues = ($, ...names) => names.map((name) => issue($, name));
 const missing = ($, name) =>
   choice(issue($, `missing_${name}`), issue($, `incomplete_${name}`));
-const globIssues = ($) => [
-  ...issues($, "invalid_encoding", "ended_escape", "incomplete_escape"),
-  seq($._escape_prefix, issue($, "invalid_encoding")),
-];
+const globIssues = ($) =>
+  issues($, "invalid_encoding", "ended_escape", "incomplete_escape");
 
 export default grammar({
   name: "gitignore",
@@ -37,7 +35,7 @@ export default grammar({
     $.comment_marker,
     $.comment_text,
     $.negation,
-    $._literal,
+    $.glob_literal,
     $.wildcard,
     $.recursive_wildcard,
     $.single_character,
@@ -48,7 +46,6 @@ export default grammar({
     $.set_negation,
     $.set_text,
     $.set_close,
-    $._range_start,
     $.range_character,
     $.range_operator,
     $._compound_open,
@@ -88,47 +85,44 @@ export default grammar({
       seq(
         $._pattern_start,
         optional(field("negation", $.negation)),
-        repeat(
-          choice(
-            $.glob_literal,
-            seq(
-              $._glob_start,
-              choice(
-                $.wildcard,
-                $.recursive_wildcard,
-                $.single_character,
-                $.path_separator,
-                $.escape,
-                $.character_set,
-                ...globIssues($),
-              ),
-            ),
-          ),
-        ),
+        repeat(choice($.glob_literal, $._glob_token, $._glob_issue)),
         $._end,
       ),
-    glob_literal: ($) => $._literal,
+    _glob_token: ($) =>
+      seq(
+        $._glob_start,
+        choice(
+          $.wildcard,
+          $.recursive_wildcard,
+          $.single_character,
+          $.path_separator,
+          $.escape,
+          $._escape_prefix,
+          $.character_set,
+        ),
+      ),
+    _glob_issue: ($) => seq($._glob_start, choice(...globIssues($))),
     character_set: ($) =>
       seq(
         field("opening", $.set_open),
         optional(field("negation", $.set_negation)),
-        repeat(
-          seq(
-            $._set_item_start,
-            choice(
-              $.set_text,
-              $.escape,
-              $.character_range,
-              $.character_class,
-              ...globIssues($),
-            ),
-          ),
-        ),
+        repeat(choice($._set_item, $._set_issue)),
         choice(field("closing", $.set_close), missing($, "set_close")),
       ),
+    _set_item: ($) =>
+      seq(
+        $._set_item_start,
+        choice(
+          $.set_text,
+          $.escape,
+          $._escape_prefix,
+          $.character_range,
+          $.character_class,
+        ),
+      ),
+    _set_issue: ($) => seq($._set_item_start, choice(...globIssues($))),
     character_range: ($) =>
       seq(
-        $._range_start,
         field("start", $._endpoint),
         field("operator", $.range_operator),
         field("end", $._endpoint),
