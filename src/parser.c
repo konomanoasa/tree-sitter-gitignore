@@ -13,7 +13,7 @@
 #define ALIAS_COUNT 0
 #define TOKEN_COUNT 41
 #define EXTERNAL_TOKEN_COUNT 39
-#define FIELD_COUNT 7
+#define FIELD_COUNT 8
 #define MAX_ALIAS_SEQUENCE_LENGTH 5
 #define MAX_RESERVED_WORD_SET_SIZE 0
 #define PRODUCTION_ID_COUNT 21
@@ -522,23 +522,25 @@ static const TSSymbolMetadata ts_symbol_metadata[] = {
 
 enum ts_field_identifiers {
   field_closing = 1,
-  field_issue = 2,
-  field_lower = 3,
+  field_end = 2,
+  field_issue = 3,
   field_name = 4,
   field_negation = 5,
   field_opening = 6,
-  field_upper = 7,
+  field_operator = 7,
+  field_start = 8,
 };
 
 static const char * const ts_field_names[] = {
   [0] = NULL,
   [field_closing] = "closing",
+  [field_end] = "end",
   [field_issue] = "issue",
-  [field_lower] = "lower",
   [field_name] = "name",
   [field_negation] = "negation",
   [field_opening] = "opening",
-  [field_upper] = "upper",
+  [field_operator] = "operator",
+  [field_start] = "start",
 };
 
 static const TSMapSlice ts_field_map_slices[PRODUCTION_ID_COUNT] = {
@@ -559,9 +561,9 @@ static const TSMapSlice ts_field_map_slices[PRODUCTION_ID_COUNT] = {
   [15] = {.index = 26, .length = 4},
   [16] = {.index = 30, .length = 4},
   [17] = {.index = 34, .length = 1},
-  [18] = {.index = 35, .length = 2},
-  [19] = {.index = 37, .length = 4},
-  [20] = {.index = 41, .length = 2},
+  [18] = {.index = 35, .length = 3},
+  [19] = {.index = 38, .length = 4},
+  [20] = {.index = 42, .length = 2},
 };
 
 static const TSFieldMapEntry ts_field_map_entries[] = {
@@ -618,14 +620,15 @@ static const TSFieldMapEntry ts_field_map_entries[] = {
   [34] =
     {field_name, 0},
   [35] =
-    {field_lower, 1},
-    {field_upper, 3},
-  [37] =
+    {field_end, 3},
+    {field_operator, 2},
+    {field_start, 1},
+  [38] =
     {field_issue, 0, .inherited = true},
     {field_issue, 1, .inherited = true},
     {field_name, 0, .inherited = true},
     {field_name, 1, .inherited = true},
-  [41] =
+  [42] =
     {field_issue, 2, .inherited = true},
     {field_name, 2, .inherited = true},
 };

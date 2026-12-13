@@ -10,9 +10,9 @@ Negated set owns ranges and classes
       opening: (set_open)
       negation: (set_negation)
       (character_range
-        lower: (range_character)
-        (range_operator)
-        upper: (range_character))
+        start: (range_character)
+        operator: (range_operator)
+        end: (range_character))
       (character_class
         name: (class_name))
       closing: (set_close))))
@@ -30,9 +30,9 @@ Class after a failed candidate whose escaped bracket ends a range
 0:0  - 0:1          opening: set_open `[`
 0:1  - 0:3          set_text `[:`
 0:3  - 0:7          character_range
-0:3  - 0:4            lower: range_character `a`
-0:4  - 0:5            range_operator `-`
-0:5  - 0:7            upper: escape `\\]`
+0:3  - 0:4            start: range_character `a`
+0:4  - 0:5            operator: range_operator `-`
+0:5  - 0:7            end: escape `\\]`
 0:7  - 0:8          set_text `-`
 0:8  - 0:17         character_class
 0:8  - 0:9            "["
@@ -60,9 +60,9 @@ Range after a class consumes an escaped upper bracket
 0:8  - 0:9            ":"
 0:9  - 0:10           "]"
 0:10 - 0:14         character_range
-0:10 - 0:11           lower: range_character `A`
-0:11 - 0:12           range_operator `-`
-0:12 - 0:14           upper: escape `\\[`
+0:10 - 0:11           start: range_character `A`
+0:11 - 0:12           operator: range_operator `-`
+0:12 - 0:14           end: escape `\\[`
 0:14 - 0:21         set_text `:digit:`
 0:21 - 0:22         closing: set_close `]`
 0:22 - 0:23       glob_literal `]`
@@ -94,9 +94,9 @@ Opening bracket can end a range before dot text
 0:0 - 0:8       character_set
 0:0 - 0:1         opening: set_open `[`
 0:1 - 0:4         character_range
-0:1 - 0:2           lower: range_character `a`
-0:2 - 0:3           range_operator `-`
-0:3 - 0:4           upper: range_character `[`
+0:1 - 0:2           start: range_character `a`
+0:2 - 0:3           operator: range_operator `-`
+0:3 - 0:4           end: range_character `[`
 0:4 - 0:7         set_text `.z.`
 0:7 - 0:8         closing: set_close `]`
 0:8 - 0:9       glob_literal `]`
@@ -113,9 +113,9 @@ Range endpoint is not reused
 0:0 - 0:7       character_set
 0:0 - 0:1         opening: set_open `[`
 0:1 - 0:4         character_range
-0:1 - 0:2           lower: range_character `a`
-0:2 - 0:3           range_operator `-`
-0:3 - 0:4           upper: range_character `m`
+0:1 - 0:2           start: range_character `a`
+0:2 - 0:3           operator: range_operator `-`
+0:3 - 0:4           end: range_character `m`
 0:4 - 0:6         set_text `-o`
 0:6 - 0:7         closing: set_close `]`
 
@@ -131,9 +131,9 @@ Character range
 0:0 - 0:5       character_set
 0:0 - 0:1         opening: set_open `[`
 0:1 - 0:4         character_range
-0:1 - 0:2           lower: range_character `a`
-0:2 - 0:3           range_operator `-`
-0:3 - 0:4           upper: range_character `z`
+0:1 - 0:2           start: range_character `a`
+0:2 - 0:3           operator: range_operator `-`
+0:3 - 0:4           end: range_character `z`
 0:4 - 0:5         closing: set_close `]`
 
 ==================
@@ -149,9 +149,9 @@ Text surrounding a range
 0:0 - 0:1         opening: set_open `[`
 0:1 - 0:2         set_text `a`
 0:2 - 0:5         character_range
-0:2 - 0:3           lower: range_character `b`
-0:3 - 0:4           range_operator `-`
-0:4 - 0:5           upper: range_character `d`
+0:2 - 0:3           start: range_character `b`
+0:3 - 0:4           operator: range_operator `-`
+0:4 - 0:5           end: range_character `d`
 0:5 - 0:7         set_text `xy`
 0:7 - 0:8         closing: set_close `]`
 
@@ -181,9 +181,9 @@ Escaped range endpoint
 0:0 - 0:6       character_set
 0:0 - 0:1         opening: set_open `[`
 0:1 - 0:5         character_range
-0:1 - 0:3           lower: escape `\\a`
-0:3 - 0:4           range_operator `-`
-0:4 - 0:5           upper: range_character `z`
+0:1 - 0:3           start: escape `\\a`
+0:3 - 0:4           operator: range_operator `-`
+0:4 - 0:5           end: range_character `z`
 0:5 - 0:6         closing: set_close `]`
 
 ==================
@@ -198,9 +198,9 @@ Range upper bracket takes precedence over a class prefix
 0:0  - 0:12       character_set
 0:0  - 0:1          opening: set_open `[`
 0:1  - 0:4          character_range
-0:1  - 0:2            lower: range_character `a`
-0:2  - 0:3            range_operator `-`
-0:3  - 0:4            upper: range_character `[`
+0:1  - 0:2            start: range_character `a`
+0:2  - 0:3            operator: range_operator `-`
+0:3  - 0:4            end: range_character `[`
 0:4  - 0:11         set_text `:digit:`
 0:11 - 0:12         closing: set_close `]`
 0:12 - 0:13       glob_literal `]`
@@ -217,9 +217,9 @@ Class after a completed range remains independent
 0:0  - 0:15       character_set
 0:0  - 0:1          opening: set_open `[`
 0:1  - 0:4          character_range
-0:1  - 0:2            lower: range_character `a`
-0:2  - 0:3            range_operator `-`
-0:3  - 0:4            upper: range_character `b`
+0:1  - 0:2            start: range_character `a`
+0:2  - 0:3            operator: range_operator `-`
+0:3  - 0:4            end: range_character `b`
 0:4  - 0:5          set_text `-`
 0:5  - 0:14         character_class
 0:5  - 0:6            "["
@@ -241,9 +241,9 @@ Leading close can be the lower endpoint before a class prefix
 0:0  - 0:12       character_set
 0:0  - 0:1          opening: set_open `[`
 0:1  - 0:4          character_range
-0:1  - 0:2            lower: range_character `]`
-0:2  - 0:3            range_operator `-`
-0:3  - 0:4            upper: range_character `[`
+0:1  - 0:2            start: range_character `]`
+0:2  - 0:3            operator: range_operator `-`
+0:3  - 0:4            end: range_character `[`
 0:4  - 0:11         set_text `:digit:`
 0:11 - 0:12         closing: set_close `]`
 0:12 - 0:13       glob_literal `]`
@@ -636,9 +636,9 @@ Bracket as a range endpoint is not a collating symbol
 0:0 - 0:5       character_set
 0:0 - 0:1         opening: set_open `[`
 0:1 - 0:4         character_range
-0:1 - 0:2           lower: range_character `[`
-0:2 - 0:3           range_operator `-`
-0:3 - 0:4           upper: range_character `z`
+0:1 - 0:2           start: range_character `[`
+0:2 - 0:3           operator: range_operator `-`
+0:3 - 0:4           end: range_character `z`
 0:4 - 0:5         closing: set_close `]`
 
 ==================

@@ -129,9 +129,9 @@ export default grammar({
     character_range: ($) =>
       seq(
         $._range_start,
-        field("lower", $._endpoint),
-        $.range_operator,
-        field("upper", $._endpoint),
+        field("start", $._endpoint),
+        field("operator", $.range_operator),
+        field("end", $._endpoint),
       ),
     _endpoint: ($) => choice($.range_character, $.escape),
     character_class: ($) =>
