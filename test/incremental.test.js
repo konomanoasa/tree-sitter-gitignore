@@ -7,7 +7,6 @@ import {
   parse,
 } from "./support/parser.js";
 
-// The CLI returns only the final CST.
 function assertEditHistory({ source, edits }) {
   for (let count = 1; count <= edits.length; count++) {
     const history = edits.slice(0, count);
@@ -16,6 +15,14 @@ function assertEditHistory({ source, edits }) {
 }
 
 const editCases = [
+  {
+    name: "change the first star from a recursive component to three ordinary wildcards and back",
+    source: "a/***/b",
+    edits: [
+      { byte: 2, deleteBytes: 0, insert: "x" },
+      { byte: 2, deleteBytes: 1, insert: "" },
+    ],
+  },
   {
     name: "split a UTF-8 character",
     source: "éx",

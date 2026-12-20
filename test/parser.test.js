@@ -72,10 +72,10 @@ const escapedSeparatorHistories = [
       { byte: 1, deleteBytes: 0, insert: "\\" },
     ],
     expected: [
-      "wildcard",
-      "recursive_wildcard",
-      "recursive_wildcard",
-      "recursive_wildcard",
+      ["wildcard", "wildcard"],
+      ["recursive_wildcard"],
+      ["recursive_wildcard"],
+      ["recursive_wildcard"],
     ],
   },
   {
@@ -88,10 +88,10 @@ const escapedSeparatorHistories = [
       { byte: 4, deleteBytes: 1, insert: "" },
     ],
     expected: [
-      "recursive_wildcard",
-      "wildcard",
-      "recursive_wildcard",
-      "recursive_wildcard",
+      ["recursive_wildcard"],
+      ["wildcard", "wildcard"],
+      ["recursive_wildcard"],
+      ["recursive_wildcard"],
     ],
   },
   {
@@ -101,7 +101,7 @@ const escapedSeparatorHistories = [
       { byte: 4, deleteBytes: 0, insert: "\\" },
       { byte: 4, deleteBytes: 1, insert: "" },
     ],
-    expected: ["wildcard", "recursive_wildcard"],
+    expected: [["wildcard", "wildcard"], ["recursive_wildcard"]],
   },
   {
     name: "extend and restore the double asterisk run",
@@ -110,7 +110,7 @@ const escapedSeparatorHistories = [
       { byte: 3, deleteBytes: 0, insert: "*" },
       { byte: 3, deleteBytes: 1, insert: "" },
     ],
-    expected: ["recursive_wildcard", "recursive_wildcard"],
+    expected: [["recursive_wildcard"], ["recursive_wildcard"]],
   },
 ];
 for (const { name, source, edits, expected } of escapedSeparatorHistories) {
@@ -129,7 +129,7 @@ for (const { name, source, edits, expected } of escapedSeparatorHistories) {
             ({ kind }) => kind === "wildcard" || kind === "recursive_wildcard",
           )
           .map(({ kind }) => kind),
-        [expected[length - 1]],
+        expected[length - 1],
       );
     }
   });

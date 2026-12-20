@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import language from "@konomanoasa/tree-sitter-gitignore";
+import Parser from "tree-sitter";
 import { root } from "../scripts/tree-sitter.js";
 import nodeTypes from "../src/node-types.json" with { type: "json" };
 import { issues, parseCst } from "./support/cst.js";
@@ -314,4 +316,65 @@ test("gitignore: CST helpers reject truncated roots and native recovery nodes", 
     const text = `0:0 - 0:1   document\n0:0 - 0:1     ${kind}`;
     assert.throws(() => parseCst(text, "a"));
   }
+});
+
+test("ordinary sets and stars retain one leaf per member unless the stars are recursive", () => {
+  for (const { source, expected } of [
+    {
+      source: "abc[xyz]*",
+      expected: [
+        ["glob_literal", 0, 3],
+        ["set_text", 4, 5],
+        ["set_text", 5, 6],
+        ["set_text", 6, 7],
+        ["wildcard", 8, 9],
+      ],
+    },
+    {
+      source: "a/***/b",
+      expected: [
+        ["glob_literal", 0, 1],
+        ["recursive_wildcard", 2, 5],
+        ["glob_literal", 6, 7],
+      ],
+    },
+    {
+      source: "a/x***/b",
+      expected: [
+        ["glob_literal", 0, 1],
+        ["glob_literal", 2, 3],
+        ["wildcard", 3, 4],
+        ["wildcard", 4, 5],
+        ["wildcard", 5, 6],
+        ["glob_literal", 7, 8],
+      ],
+    },
+  ]) {
+    const tree = parse(source);
+    assert.deepEqual(issues(tree), []);
+    assert.deepEqual(
+      tree
+        .filter(({ kind }) =>
+          [
+            "glob_literal",
+            "set_text",
+            "wildcard",
+            "recursive_wildcard",
+          ].includes(kind),
+        )
+        .map(({ kind, start, end }) => [kind, start, end]),
+      expected,
+      source,
+    );
+  }
+});
+
+test("a UTF-16 buffer boundary inside a character preserves one comment body", () => {
+  const parser = new Parser();
+  parser.setLanguage(language);
+  const source = "#a日本😀éz\n";
+  const index = source.indexOf("😀");
+  const root = parser.parse(source, null, { bufferSize: index + 2 }).rootNode;
+  assert.equal(root.hasError, false, source);
+  assert.equal(root.descendantForIndex(index).text, "a日本😀éz", source);
 });

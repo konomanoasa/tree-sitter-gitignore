@@ -50,8 +50,18 @@ absent(const Scanner *s, enum Token missing, enum Token incomplete) {
   return s->extendable ? incomplete : missing;
 }
 
-static void advance(Scanner *s, TSLexer *lexer) {
+static int32_t take_scalar(TSLexer *lexer) {
+  int32_t first = lexer->lookahead;
   lexer->advance(lexer, false);
+  if (first < 0xd800 || first > 0xdfff) return first;
+  int32_t low = lexer->lookahead;
+  if (first > 0xdbff || low < 0xdc00 || low > 0xdfff) return -1;
+  lexer->advance(lexer, false);
+  return 0x10000 + ((first - 0xd800) << 10) + (low - 0xdc00);
+}
+
+static void advance(Scanner *s, TSLexer *lexer) {
+  take_scalar(lexer);
   s->position++;
 }
 
@@ -86,9 +96,16 @@ static bool text_run(
   enum Token token,
   uint32_t end
 ) {
-  while (s->position < end && !undecodable(lexer->lookahead)) advance(s, lexer);
-  lexer->mark_end(lexer);
-  return emit(lexer, valid, token);
+  const uint32_t start = s->position;
+  bool invalid = false;
+  while (s->position < end) {
+    bool bad = take_scalar(lexer) < 0;
+    if (s->position != start && bad != invalid) break;
+    invalid = bad;
+    s->position++;
+    lexer->mark_end(lexer);
+  }
+  return emit(lexer, valid, invalid ? INVALID_ENCODING : token);
 }
 
 static Cursor cursor(const Scanner *s, TSLexer *lexer) {
@@ -102,7 +119,7 @@ static void step(Cursor *c) {
     if (c->last == ':') c->colon = c->position - 1;
   }
   c->last = here;
-  c->lexer->advance(c->lexer, false);
+  take_scalar(c->lexer);
   c->position++;
 }
 
@@ -178,13 +195,18 @@ static bool prepare_glob(Scanner *s, TSLexer *lexer, const bool *valid) {
     s->next = escape(s, &c);
     s->next_end = c.position;
   } else if (first == '*') {
-    const bool multiple = peek(s, &c, '*');
-    while (peek(s, &c, '*')) step(&c);
-    s->next_end = c.position;
-    const bool tail = c.position == s->content_end && s->place == AFTER_SLASH;
-    if (peek(s, &c, '\\')) step(&c);
-    const bool component = s->place != INSIDE && (peek(s, &c, '/') || tail);
-    s->next = multiple && component ? RECURSIVE_WILDCARD : WILDCARD;
+    s->next = WILDCARD;
+    if (s->place != INSIDE && peek(s, &c, '*')) {
+      do step(&c);
+      while (peek(s, &c, '*'));
+      const uint32_t end = c.position;
+      const bool tail = end == s->content_end && s->place == AFTER_SLASH;
+      if (peek(s, &c, '\\')) step(&c);
+      if (tail || peek(s, &c, '/')) {
+        s->next = RECURSIVE_WILDCARD;
+        s->next_end = end;
+      }
+    }
   } else if (first == '[') {
     s->next = SET_OPEN;
     place = SET_START;
@@ -207,7 +229,6 @@ static bool set_ends(const Scanner *s, const Cursor *c) {
 static bool set_piece(Scanner *s, TSLexer *lexer, const bool *valid) {
   Cursor c = cursor(s, lexer);
   const uint32_t start = s->position;
-  uint32_t class = NONE;
   if (start == s->content_end)
     return emit(
       lexer,
@@ -217,44 +238,20 @@ static bool set_piece(Scanner *s, TSLexer *lexer, const bool *valid) {
   if (lexer->lookahead == ']' && s->place != SET_START)
     return take(s, lexer, valid, SET_CLOSE);
   s->place = INSIDE;
-  s->next = SET_TEXT;
-  s->next_end = start;
-  do {
-    const uint32_t here = c.position;
-    const bool opening = lexer->lookahead == '[' && here >= s->plain;
-    const Item current = item(s, &c);
-    if (opening && class == NONE && peek(s, &c, ':')) {
-      class = here;
-      c.close = NONE;
-    }
-    uint32_t end = current.end;
-    bool last = false;
-    if (endpoint(current) && peek(s, &c, '-')) {
-      step(&c);
-      end = c.position;
-      last = true;
-      if (!set_ends(s, &c) && endpoint(item(s, &c))) {
-        if (here == start) s->next = RANGE_CHARACTER;
-        break;
-      }
-    }
-    if (current.kind != SET_TEXT) {
-      if (here != start) break;
-      s->next = current.kind;
-      end = current.end;
-      last = true;
-    }
-    s->next_end = end;
-    if (last) break;
-  } while (!set_ends(s, &c));
-  if (class != NONE) {
+  const bool bracket = lexer->lookahead == '[' && start >= s->plain;
+  const Item current = item(s, &c);
+  s->next = current.kind;
+  s->next_end = current.end;
+  if (bracket && peek(s, &c, ':')) {
     while (c.close == NONE && c.position < s->content_end) step(&c);
-    if (c.colon == NONE || c.colon == class + 1) s->plain = c.close;
-    else if (class != start) s->next_end = class;
+    if (c.colon == NONE || c.colon == start + 1) s->plain = c.close;
     else {
       s->next = CLASS_OPEN;
       s->next_end = c.colon;
     }
+  } else if (endpoint(current) && peek(s, &c, '-')) {
+    step(&c);
+    if (!set_ends(s, &c) && endpoint(item(s, &c))) s->next = RANGE_CHARACTER;
   }
   return emit(lexer, valid, SET_ITEM_START);
 }
@@ -289,7 +286,7 @@ static bool scan(Scanner *s, TSLexer *lexer, const bool *valid) {
     return start_line(s, lexer, valid);
   lexer->mark_end(lexer);
   const int32_t c = lexer->lookahead;
-  if (valid[INVALID_ENCODING] && undecodable(c))
+  if (valid[INVALID_ENCODING] && undecodable(c) && (c < 0xd800 || c > 0xdbff))
     return invalid_run(s, lexer, valid);
   if (valid[RANGE_OPERATOR] && s->next == RANGE_CHARACTER)
     return take(s, lexer, valid, RANGE_OPERATOR);

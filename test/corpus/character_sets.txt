@@ -28,7 +28,8 @@ Class after a failed candidate whose escaped bracket ends a range
 0:0  - 0:18     pattern
 0:0  - 0:18       character_set
 0:0  - 0:1          opening: set_open `[`
-0:1  - 0:3          set_text `[:`
+0:1  - 0:2          set_text `[`
+0:2  - 0:3          set_text `:`
 0:3  - 0:7          character_range
 0:3  - 0:4            start: range_character `a`
 0:4  - 0:5            operator: range_operator `-`
@@ -63,7 +64,13 @@ Range after a class consumes an escaped upper bracket
 0:10 - 0:11           start: range_character `A`
 0:11 - 0:12           operator: range_operator `-`
 0:12 - 0:14           end: escape `\\[`
-0:14 - 0:21         set_text `:digit:`
+0:14 - 0:15         set_text `:`
+0:15 - 0:16         set_text `d`
+0:16 - 0:17         set_text `i`
+0:17 - 0:18         set_text `g`
+0:18 - 0:19         set_text `i`
+0:19 - 0:20         set_text `t`
+0:20 - 0:21         set_text `:`
 0:21 - 0:22         closing: set_close `]`
 0:22 - 0:23       glob_literal `]`
 
@@ -78,7 +85,10 @@ Dot bracket text closes the set before a following hyphen
 0:0 - 0:9     pattern
 0:0 - 0:6       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:5         set_text `[.a.`
+0:1 - 0:2         set_text `[`
+0:2 - 0:3         set_text `.`
+0:3 - 0:4         set_text `a`
+0:4 - 0:5         set_text `.`
 0:5 - 0:6         closing: set_close `]`
 0:6 - 0:9       glob_literal `-z]`
 
@@ -97,7 +107,9 @@ Opening bracket can end a range before dot text
 0:1 - 0:2           start: range_character `a`
 0:2 - 0:3           operator: range_operator `-`
 0:3 - 0:4           end: range_character `[`
-0:4 - 0:7         set_text `.z.`
+0:4 - 0:5         set_text `.`
+0:5 - 0:6         set_text `z`
+0:6 - 0:7         set_text `.`
 0:7 - 0:8         closing: set_close `]`
 0:8 - 0:9       glob_literal `]`
 
@@ -116,7 +128,8 @@ Range endpoint is not reused
 0:1 - 0:2           start: range_character `a`
 0:2 - 0:3           operator: range_operator `-`
 0:3 - 0:4           end: range_character `m`
-0:4 - 0:6         set_text `-o`
+0:4 - 0:5         set_text `-`
+0:5 - 0:6         set_text `o`
 0:6 - 0:7         closing: set_close `]`
 
 ==================
@@ -152,7 +165,8 @@ Text surrounding a range
 0:2 - 0:3           start: range_character `b`
 0:3 - 0:4           operator: range_operator `-`
 0:4 - 0:5           end: range_character `d`
-0:5 - 0:7         set_text `xy`
+0:5 - 0:6         set_text `x`
+0:6 - 0:7         set_text `y`
 0:7 - 0:8         closing: set_close `]`
 
 ==================
@@ -166,7 +180,10 @@ Edge hyphens are literal
 0:0 - 0:6     pattern
 0:0 - 0:6       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:5         set_text `-ab-`
+0:1 - 0:2         set_text `-`
+0:2 - 0:3         set_text `a`
+0:3 - 0:4         set_text `b`
+0:4 - 0:5         set_text `-`
 0:5 - 0:6         closing: set_close `]`
 
 ==================
@@ -201,7 +218,13 @@ Range upper bracket takes precedence over a class prefix
 0:1  - 0:2            start: range_character `a`
 0:2  - 0:3            operator: range_operator `-`
 0:3  - 0:4            end: range_character `[`
-0:4  - 0:11         set_text `:digit:`
+0:4  - 0:5          set_text `:`
+0:5  - 0:6          set_text `d`
+0:6  - 0:7          set_text `i`
+0:7  - 0:8          set_text `g`
+0:8  - 0:9          set_text `i`
+0:9  - 0:10         set_text `t`
+0:10 - 0:11         set_text `:`
 0:11 - 0:12         closing: set_close `]`
 0:12 - 0:13       glob_literal `]`
 
@@ -244,7 +267,13 @@ Leading close can be the lower endpoint before a class prefix
 0:1  - 0:2            start: range_character `]`
 0:2  - 0:3            operator: range_operator `-`
 0:3  - 0:4            end: range_character `[`
-0:4  - 0:11         set_text `:digit:`
+0:4  - 0:5          set_text `:`
+0:5  - 0:6          set_text `d`
+0:6  - 0:7          set_text `i`
+0:7  - 0:8          set_text `g`
+0:8  - 0:9          set_text `i`
+0:9  - 0:10         set_text `t`
+0:10 - 0:11         set_text `:`
 0:11 - 0:12         closing: set_close `]`
 0:12 - 0:13       glob_literal `]`
 
@@ -259,7 +288,10 @@ Dot bracket text preserves Unicode byte ranges
 0:0 - 0:8     pattern
 0:0 - 0:7       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:6         set_text `[.é.`
+0:1 - 0:2         set_text `[`
+0:2 - 0:3         set_text `.`
+0:3 - 0:5         set_text `é`
+0:5 - 0:6         set_text `.`
 0:6 - 0:7         closing: set_close `]`
 0:7 - 0:8       glob_literal `]`
 
@@ -274,7 +306,11 @@ Dot bracket notation is ordinary set text
 0:0 - 0:8     pattern
 0:0 - 0:7       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:6         set_text `[.ch.`
+0:1 - 0:2         set_text `[`
+0:2 - 0:3         set_text `.`
+0:3 - 0:4         set_text `c`
+0:4 - 0:5         set_text `h`
+0:5 - 0:6         set_text `.`
 0:6 - 0:7         closing: set_close `]`
 0:7 - 0:8       glob_literal `]`
 
@@ -289,7 +325,10 @@ Equal bracket notation is ordinary set text
 0:0 - 0:7     pattern
 0:0 - 0:6       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:5         set_text `[=a=`
+0:1 - 0:2         set_text `[`
+0:2 - 0:3         set_text `=`
+0:3 - 0:4         set_text `a`
+0:4 - 0:5         set_text `=`
 0:5 - 0:6         closing: set_close `]`
 0:6 - 0:7       glob_literal `]`
 
@@ -304,10 +343,15 @@ Dot bracket notation uses ordinary set boundaries
     (character_set
       opening: (set_open)
       (set_text)
+      (set_text)
+      (set_text)
+      (set_text)
       closing: (set_close))
     (glob_literal)
     (character_set
       opening: (set_open)
+      (set_text)
+      (set_text)
       (set_text)
       closing: (set_close))
     (glob_literal)))
@@ -323,7 +367,8 @@ Leading closing bracket is a member
 0:0 - 0:4     pattern
 0:0 - 0:4       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:3         set_text `]!`
+0:1 - 0:2         set_text `]`
+0:2 - 0:3         set_text `!`
 0:3 - 0:4         closing: set_close `]`
 
 ==================
@@ -343,12 +388,17 @@ Class closes at its first colon bracket pair
 0:3  - 0:6            name: class_name `a[:`
 0:6  - 0:7            ":"
 0:7  - 0:8            "]"
-0:8  - 0:12         set_text `[.b:`
+0:8  - 0:9          set_text `[`
+0:9  - 0:10         set_text `.`
+0:10 - 0:11         set_text `b`
+0:11 - 0:12         set_text `:`
 0:12 - 0:13         closing: set_close `]`
 0:13 - 0:16       glob_literal `c.]`
 0:16 - 0:21       character_set
 0:16 - 0:17         opening: set_open `[`
-0:17 - 0:20         set_text `:d:`
+0:17 - 0:18         set_text `:`
+0:18 - 0:19         set_text `d`
+0:19 - 0:20         set_text `:`
 0:20 - 0:21         closing: set_close `]`
 
 ==================
@@ -388,7 +438,8 @@ Malformed class remains in the outer set
 0:0 - 0:5     pattern
 0:0 - 0:4       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:3         set_text `[:`
+0:1 - 0:2         set_text `[`
+0:2 - 0:3         set_text `:`
 0:3 - 0:4         closing: set_close `]`
 0:4 - 0:5       glob_literal `]`
 
@@ -403,7 +454,9 @@ Simple set
 0:0 - 0:5     pattern
 0:0 - 0:5       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:4         set_text `abc`
+0:1 - 0:2         set_text `a`
+0:2 - 0:3         set_text `b`
+0:3 - 0:4         set_text `c`
 0:4 - 0:5         closing: set_close `]`
 
 ==================
@@ -435,7 +488,13 @@ Missing class colon preserves the outer set boundary
 0:0  - 0:10     pattern
 0:0  - 0:9        character_set
 0:0  - 0:1          opening: set_open `[`
-0:1  - 0:8          set_text `[:digit`
+0:1  - 0:2          set_text `[`
+0:2  - 0:3          set_text `:`
+0:3  - 0:4          set_text `d`
+0:4  - 0:5          set_text `i`
+0:5  - 0:6          set_text `g`
+0:6  - 0:7          set_text `i`
+0:7  - 0:8          set_text `t`
 0:8  - 0:9          closing: set_close `]`
 0:9  - 0:10       glob_literal `]`
 
@@ -451,7 +510,9 @@ Unclosed set before trailing spaces and LF is invalid
 0:0 - 1:0     pattern
 0:0 - 0:4       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:4         set_text `abc`
+0:1 - 0:2         set_text `a`
+0:2 - 0:3         set_text `b`
+0:3 - 0:4         set_text `c`
 0:4 - 0:4         issue: syntax_issue
 0:4 - 0:4           invalid_syntax
 0:4 - 0:4             missing_set_close
@@ -471,7 +532,9 @@ Unclosed set before trailing spaces and CRLF is invalid
 0:0 - 1:0     pattern
 0:0 - 0:4       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:4         set_text `abc`
+0:1 - 0:2         set_text `a`
+0:2 - 0:3         set_text `b`
+0:3 - 0:4         set_text `c`
 0:4 - 0:4         issue: syntax_issue
 0:4 - 0:4           invalid_syntax
 0:4 - 0:4             missing_set_close
@@ -491,7 +554,9 @@ next
 0:0 - 1:0     pattern
 0:0 - 0:4       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:4         set_text `abc`
+0:1 - 0:2         set_text `a`
+0:2 - 0:3         set_text `b`
+0:3 - 0:4         set_text `c`
 0:4 - 0:4         issue: syntax_issue
 0:4 - 0:4           invalid_syntax
 0:4 - 0:4             missing_set_close
@@ -568,7 +633,9 @@ Unclosed set before trailing spaces at EOF stays incomplete
 0:0 - 0:6     pattern
 0:0 - 0:4       character_set
 0:0 - 0:1         opening: set_open `[`
-0:1 - 0:4         set_text `abc`
+0:1 - 0:2         set_text `a`
+0:2 - 0:3         set_text `b`
+0:3 - 0:4         set_text `c`
 0:4 - 0:4         issue: syntax_issue
 0:4 - 0:4           incomplete_syntax
 0:4 - 0:4             missing_set_close
@@ -586,7 +653,9 @@ x[abc
 0:0 - 0:1       glob_literal `x`
 0:1 - 0:5       character_set
 0:1 - 0:2         opening: set_open `[`
-0:2 - 0:5         set_text `abc`
+0:2 - 0:3         set_text `a`
+0:3 - 0:4         set_text `b`
+0:4 - 0:5         set_text `c`
 0:5 - 0:5         issue: syntax_issue
 0:5 - 0:5           incomplete_syntax
 0:5 - 0:5             missing_set_close
@@ -619,7 +688,9 @@ x[a*?
 0:0 - 0:1       glob_literal `x`
 0:1 - 0:5       character_set
 0:1 - 0:2         opening: set_open `[`
-0:2 - 0:5         set_text `a*?`
+0:2 - 0:3         set_text `a`
+0:3 - 0:4         set_text `*`
+0:4 - 0:5         set_text `?`
 0:5 - 0:5         issue: syntax_issue
 0:5 - 0:5           incomplete_syntax
 0:5 - 0:5             missing_set_close
@@ -653,7 +724,9 @@ Negated set
 0:0 - 0:6       character_set
 0:0 - 0:1         opening: set_open `[`
 0:1 - 0:2         negation: set_negation `!`
-0:2 - 0:5         set_text `abc`
+0:2 - 0:3         set_text `a`
+0:3 - 0:4         set_text `b`
+0:4 - 0:5         set_text `c`
 0:5 - 0:6         closing: set_close `]`
 
 ==================
