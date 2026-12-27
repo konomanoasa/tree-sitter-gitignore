@@ -369,12 +369,98 @@ test("ordinary sets and stars retain one leaf per member unless the stars are re
   }
 });
 
-test("a UTF-16 buffer boundary inside a character preserves one comment body", () => {
-  const parser = new Parser();
-  parser.setLanguage(language);
-  const source = "#a日本😀éz\n";
-  const index = source.indexOf("😀");
-  const root = parser.parse(source, null, { bufferSize: index + 2 }).rootNode;
-  assert.equal(root.hasError, false, source);
-  assert.equal(root.descendantForIndex(index).text, "a日本😀éz", source);
-});
+function terminals(node) {
+  return node.childCount
+    ? node.children.flatMap(terminals)
+    : [[node.type, node.startIndex, node.endIndex]];
+}
+
+for (const { name, source, expected } of [
+  {
+    name: "one comment body",
+    source: "#a日本😀éz\n",
+    expected: [
+      ["comment_marker", 0, 1],
+      ["comment_text", 1, 8],
+      ["line_ending", 8, 9],
+    ],
+  },
+  {
+    name: "a glob literal",
+    source: "a😀b",
+    expected: [["glob_literal", 0, 4]],
+  },
+  {
+    name: "an escaped character",
+    source: "\\😀b",
+    expected: [
+      ["escape", 0, 3],
+      ["glob_literal", 3, 4],
+    ],
+  },
+  {
+    name: "set characters and range endpoints",
+    source: "[😀a-😁]",
+    expected: [
+      ["set_open", 0, 1],
+      ["set_text", 1, 3],
+      ["range_character", 3, 4],
+      ["range_operator", 4, 5],
+      ["range_character", 5, 7],
+      ["set_close", 7, 8],
+    ],
+  },
+  {
+    name: "a class name and its decode failures",
+    source: "[[:😀\ud83d\ud83d:]]",
+    expected: [
+      ["set_open", 0, 1],
+      ["[", 1, 2],
+      [":", 2, 3],
+      ["class_name", 3, 5],
+      ["invalid_encoding", 5, 7],
+      [":", 7, 8],
+      ["]", 8, 9],
+      ["set_close", 9, 10],
+    ],
+  },
+  {
+    name: "glob literals between decode failures",
+    source: "a\ude00\ud83d😀b\ud83d",
+    expected: [
+      ["glob_literal", 0, 1],
+      ["invalid_encoding", 1, 3],
+      ["glob_literal", 3, 6],
+      ["invalid_encoding", 6, 7],
+    ],
+  },
+  {
+    name: "a set character after decode failures",
+    source: "[\\\ud83d\ud83d😀]",
+    expected: [
+      ["set_open", 0, 1],
+      ["invalid_encoding", 2, 4],
+      ["set_text", 4, 6],
+      ["set_close", 6, 7],
+    ],
+  },
+  {
+    name: "ignored text after NUL",
+    source: "a\0😀\ud83d",
+    expected: [
+      ["glob_literal", 0, 1],
+      ["ignored_text", 1, 4],
+      ["invalid_encoding", 4, 5],
+    ],
+  },
+]) {
+  for (const bufferSize of [2, 3]) {
+    test(`gitignore: UTF-16 input with bufferSize ${bufferSize} preserves ${name}`, () => {
+      const parser = new Parser();
+      parser.setLanguage(language);
+      const { rootNode } = parser.parse(source, null, { bufferSize });
+      assert.equal(rootNode.hasError, false);
+      assert.deepEqual(terminals(rootNode), expected);
+    });
+  }
+}

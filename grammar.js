@@ -55,7 +55,6 @@ export default grammar({
     $._class_close,
     $.trailing_space,
     $.trailing_carriage_return,
-    $._ignored_start,
     $.ignored_text,
     ...issueKinds.map(([name]) => $[`_${name}`]),
     $._error_sentinel,
@@ -70,8 +69,8 @@ export default grammar({
     _suffix: ($) => seq(optional($.ignored_suffix), $._line_end),
     ignored_suffix: ($) =>
       seq(
-        $._ignored_start,
-        repeat1(choice($.ignored_text, issue($, "invalid_encoding"))),
+        $.ignored_text,
+        repeat(choice($.ignored_text, issue($, "invalid_encoding"))),
       ),
     blank_line: ($) => seq($._blank_start, $._end),
     comment: ($) =>

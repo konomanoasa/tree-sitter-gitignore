@@ -115,10 +115,10 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_ignored_start"
+          "name": "ignored_text"
         },
         {
-          "type": "REPEAT1",
+          "type": "REPEAT",
           "content": {
             "type": "CHOICE",
             "members": [
@@ -850,10 +850,6 @@
     {
       "type": "SYMBOL",
       "name": "trailing_carriage_return"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_ignored_start"
     },
     {
       "type": "SYMBOL",

@@ -192,7 +192,6 @@ static void test_restored_comment_state_preserves_token_ranges(void) {
     {COMMENT_START, 0, 0},
     {COMMENT_MARKER, 0, 1},
     {COMMENT_TEXT, 1, 2},
-    {IGNORED_START, 2, 2},
     {IGNORED_TEXT, 2, 3},
     {END_OF_FILE, 3, 3},
   };

@@ -21,26 +21,12 @@ typedef struct {
   int32_t last;
 } Cursor;
 
-typedef struct {
-  uint32_t kind, end;
-} Item;
-
-static bool undecodable(int32_t c) {
-  return c < 0 || (c >= 0xd800 && c <= 0xdfff);
-}
-
 static bool literal_boundary(int32_t c) {
-  return undecodable(c) ||
-    c == '\\' ||
-    c == '*' ||
-    c == '?' ||
-    c == '/' ||
-    c == '[';
+  return c < 0 || c == '\\' || c == '*' || c == '?' || c == '/' || c == '[';
 }
 
 static bool emit(TSLexer *lexer, const bool *valid, enum Token token) {
   if (!valid[token]) return false;
-  if (lexer->lookahead > 0x7f) lexer->advance(lexer, false);
   lexer->result_symbol = token;
   return true;
 }
@@ -63,13 +49,6 @@ static int32_t take_scalar(TSLexer *lexer) {
 static void advance(Scanner *s, TSLexer *lexer) {
   take_scalar(lexer);
   s->position++;
-}
-
-static bool invalid_run(Scanner *s, TSLexer *lexer, const bool *valid) {
-  do advance(s, lexer);
-  while (undecodable(lexer->lookahead));
-  lexer->mark_end(lexer);
-  return emit(lexer, valid, INVALID_ENCODING);
 }
 
 static bool consume(
@@ -112,15 +91,15 @@ static Cursor cursor(const Scanner *s, TSLexer *lexer) {
   return (Cursor){lexer, s->position, NONE, NONE, 0};
 }
 
-static void step(Cursor *c) {
-  const int32_t here = c->lexer->lookahead;
+static int32_t step(Cursor *c) {
+  const int32_t here = take_scalar(c->lexer);
   if (here == ']' && c->close == NONE) {
     c->close = c->position;
     if (c->last == ':') c->colon = c->position - 1;
   }
   c->last = here;
-  take_scalar(c->lexer);
   c->position++;
+  return here;
 }
 
 static bool peek(const Scanner *s, const Cursor *c, int32_t ch) {
@@ -130,9 +109,7 @@ static bool peek(const Scanner *s, const Cursor *c, int32_t ch) {
 static enum Token escape(const Scanner *s, Cursor *c) {
   if (c->position == s->content_end)
     return absent(s, ENDED_ESCAPE, INCOMPLETE_ESCAPE);
-  if (undecodable(c->lexer->lookahead)) return ESCAPE_PREFIX;
-  step(c);
-  return ESCAPE;
+  return step(c) < 0 ? ESCAPE_PREFIX : ESCAPE;
 }
 
 static bool start_line(Scanner *s, TSLexer *lexer, const bool *valid) {
@@ -166,26 +143,22 @@ static bool start_line(Scanner *s, TSLexer *lexer, const bool *valid) {
   return emit(lexer, valid, (enum Token)s->kind);
 }
 
-static Item item(const Scanner *s, Cursor *c) {
-  const int32_t first = c->lexer->lookahead;
-  enum Token kind = SET_TEXT;
-  step(c);
-  if (undecodable(first)) kind = INVALID_ENCODING;
-  else if (first == '\\') kind = escape(s, c);
-  return (Item){kind, c->position};
+static enum Token item(const Scanner *s, Cursor *c) {
+  const int32_t first = step(c);
+  if (first < 0) return INVALID_ENCODING;
+  return first == '\\' ? escape(s, c) : SET_TEXT;
 }
 
-static bool endpoint(Item a) {
-  return a.kind == SET_TEXT || a.kind == ESCAPE;
+static bool endpoint(enum Token token) {
+  return token == SET_TEXT || token == ESCAPE;
 }
 
 static bool prepare_glob(Scanner *s, TSLexer *lexer, const bool *valid) {
   Cursor c = cursor(s, lexer);
-  const int32_t first = lexer->lookahead;
+  const int32_t first = step(&c);
   enum Place place = INSIDE;
-  step(&c);
   s->next_end = c.position;
-  if (undecodable(first)) s->next = INVALID_ENCODING;
+  if (first < 0) s->next = INVALID_ENCODING;
   else if (first == '?') s->next = SINGLE_CHARACTER;
   else if (first == '/') {
     s->next = PATH_SEPARATOR;
@@ -193,7 +166,7 @@ static bool prepare_glob(Scanner *s, TSLexer *lexer, const bool *valid) {
   } else if (first == '\\') {
     if (peek(s, &c, '/')) place = AFTER_SLASH;
     s->next = escape(s, &c);
-    s->next_end = c.position;
+    if (s->next == ESCAPE) s->next_end = c.position;
   } else if (first == '*') {
     s->next = WILDCARD;
     if (s->place != INSIDE && peek(s, &c, '*')) {
@@ -211,11 +184,11 @@ static bool prepare_glob(Scanner *s, TSLexer *lexer, const bool *valid) {
     s->next = SET_OPEN;
     place = SET_START;
   } else {
-    while (c.position < s->content_end && !literal_boundary(lexer->lookahead))
-      step(&c);
-    s->position = c.position;
+    do {
+      s->position = c.position;
+      lexer->mark_end(lexer);
+    } while (c.position < s->content_end && !literal_boundary(step(&c)));
     s->place = INSIDE;
-    lexer->mark_end(lexer);
     return emit(lexer, valid, GLOB_LITERAL);
   }
   s->place = place;
@@ -239,9 +212,9 @@ static bool set_piece(Scanner *s, TSLexer *lexer, const bool *valid) {
     return take(s, lexer, valid, SET_CLOSE);
   s->place = INSIDE;
   const bool bracket = lexer->lookahead == '[' && start >= s->plain;
-  const Item current = item(s, &c);
-  s->next = current.kind;
-  s->next_end = current.end;
+  const enum Token current = item(s, &c);
+  s->next = current;
+  s->next_end = start + (current == ESCAPE ? 2 : 1);
   if (bracket && peek(s, &c, ':')) {
     while (c.close == NONE && c.position < s->content_end) step(&c);
     if (c.colon == NONE || c.colon == start + 1) s->plain = c.close;
@@ -286,8 +259,6 @@ static bool scan(Scanner *s, TSLexer *lexer, const bool *valid) {
     return start_line(s, lexer, valid);
   lexer->mark_end(lexer);
   const int32_t c = lexer->lookahead;
-  if (valid[INVALID_ENCODING] && undecodable(c) && (c < 0xd800 || c > 0xdbff))
-    return invalid_run(s, lexer, valid);
   if (valid[RANGE_OPERATOR] && s->next == RANGE_CHARACTER)
     return take(s, lexer, valid, RANGE_OPERATOR);
   if (valid[SET_NEGATION] && (c == '!' || c == '^'))
@@ -300,9 +271,9 @@ static bool scan(Scanner *s, TSLexer *lexer, const bool *valid) {
   )
     return set_piece(s, lexer, valid);
   if (s->position >= s->line_end) return end_line(s, lexer, valid);
-  if (valid[IGNORED_TEXT])
+  if (c == 0) s->kind = IGNORED_TEXT;
+  if (s->kind == IGNORED_TEXT)
     return text_run(s, lexer, valid, IGNORED_TEXT, s->line_end);
-  if (c == 0) return emit(lexer, valid, IGNORED_START);
   if (s->position >= s->content_end) {
     while (s->position < s->line_end && lexer->lookahead == ' ')
       advance(s, lexer);
@@ -315,6 +286,8 @@ static bool scan(Scanner *s, TSLexer *lexer, const bool *valid) {
   if (valid[NEGATION] && c == '!') return take(s, lexer, valid, NEGATION);
   if (valid[GLOB_START]) return prepare_glob(s, lexer, valid);
   if (s->next == CLASS_OPEN) return class_piece(s, lexer, valid);
+  if (s->next == INVALID_ENCODING)
+    return text_run(s, lexer, valid, INVALID_ENCODING, s->content_end);
   if (s->next == RANGE_CHARACTER) {
     const bool escaped = c == '\\';
     return consume(
