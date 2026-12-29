@@ -3,7 +3,7 @@
   "grammars": [
     {
       "name": "gitignore",
-      "title": "Gitignore",
+      "title": "gitignore",
       "scope": "source.gitignore",
       "path": ".",
       "file-types": [".gitignore"],

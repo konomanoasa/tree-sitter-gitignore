@@ -10,6 +10,8 @@
 [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for
 Git 2.98.0 ignore files.
 
+This grammar was written from scratch.
+
 ## Installation
 
 ```sh
@@ -25,7 +27,7 @@ npm test
 
 ## Specification
 
-[Git 2.98.0 gitignore manual](https://git-scm.com/docs/gitignore/2.98.0)
+[Git 2.98.0 gitignore pattern format](https://git-scm.com/docs/gitignore/2.98.0#_pattern_format)
 
 ## License
 

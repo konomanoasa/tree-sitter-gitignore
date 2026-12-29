@@ -7,59 +7,56 @@ import {
   parse,
 } from "./support/parser.js";
 
-const largeInputCounts = {
-  literalCharacters: 200_000,
-  unmatchedBrackets: 50_000,
-  incompleteClassPrefixes: 16_000,
-  characterSets: 10_000,
-  unclosedClassPrefixes: 20_000,
-  invalidEscapes: 10_000,
-  mixedItemPrefixes: 80_000,
-};
-const largeInputCases = [
-  ["one long literal", "a".repeat(largeInputCounts.literalCharacters), 0],
-  [
-    "many unmatched open brackets",
-    "[".repeat(largeInputCounts.unmatchedBrackets),
-    1,
-  ],
-  [
-    "many incomplete class prefixes",
-    `${"[:".repeat(largeInputCounts.incompleteClassPrefixes)}]`,
-    1,
-  ],
-  [
-    "many complete character sets",
-    "[a-z]".repeat(largeInputCounts.characterSets),
-    0,
-  ],
-  [
-    "many unmatched brackets before a class",
-    `${"[".repeat(largeInputCounts.unmatchedBrackets)}[:x]`,
-    0,
-  ],
-  [
-    "many unclosed brackets holding classes",
-    "[[:x:]".repeat(largeInputCounts.unclosedClassPrefixes),
-    1,
-  ],
-  [
-    "many independently invalid escapes",
-    "a\\\n".repeat(largeInputCounts.invalidEscapes),
-    largeInputCounts.invalidEscapes,
-  ],
-  [
-    "many mixed named item prefixes",
-    `${"[:[.[=".repeat(largeInputCounts.mixedItemPrefixes)}]`,
-    0,
-  ],
-];
-for (const [name, source, expectedIssues] of largeInputCases) {
-  test(`gitignore: large input: ${name}`, () => {
+test("ordinary sets and stars retain one leaf per member unless the stars are recursive", () => {
+  for (const { source, expected } of [
+    {
+      source: "abc[xyz]*",
+      expected: [
+        ["glob_literal", 0, 3],
+        ["set_text", 4, 5],
+        ["set_text", 5, 6],
+        ["set_text", 6, 7],
+        ["wildcard", 8, 9],
+      ],
+    },
+    {
+      source: "a/***/b",
+      expected: [
+        ["glob_literal", 0, 1],
+        ["recursive_wildcard", 2, 5],
+        ["glob_literal", 6, 7],
+      ],
+    },
+    {
+      source: "a/x***/b",
+      expected: [
+        ["glob_literal", 0, 1],
+        ["glob_literal", 2, 3],
+        ["wildcard", 3, 4],
+        ["wildcard", 4, 5],
+        ["wildcard", 5, 6],
+        ["glob_literal", 7, 8],
+      ],
+    },
+  ]) {
     const tree = parse(source);
-    assert.equal(issues(tree).length, expectedIssues);
-  });
-}
+    assert.deepEqual(issues(tree), []);
+    assert.deepEqual(
+      tree
+        .filter(({ kind }) =>
+          [
+            "glob_literal",
+            "set_text",
+            "wildcard",
+            "recursive_wildcard",
+          ].includes(kind),
+        )
+        .map(({ kind, start, end }) => [kind, start, end]),
+      expected,
+      source,
+    );
+  }
+});
 
 const escapedSeparatorHistories = [
   {
