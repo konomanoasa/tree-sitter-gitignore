@@ -1,5 +1,5 @@
 NAME := tree-sitter-gitignore
-VERSION := 0.11.0
+VERSION := 0.11.1
 DESCRIPTION := Tree-sitter grammar for gitignore.
 HOMEPAGE_URL := https://github.com/konomanoasa/tree-sitter-gitignore
 
